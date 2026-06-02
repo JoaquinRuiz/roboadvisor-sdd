@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local price cache and runtime DB — NEVER commit (Constitution Principle III)
+data/cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local config overrides may contain machine paths
+# (config.yaml is committed as the default; keep secrets out)
+
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+.env*

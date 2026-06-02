@@ -1,0 +1,307 @@
+openapi: 3.0.3
+info:
+  title: RoboAdvisor Educativo de Carteras de ETFs — API
+  version: 1.0.0
+  description: >
+    API REST local (single-user, sin autenticación) para un roboadvisor educativo.
+    HERRAMIENTA EDUCATIVA Y DE SIMULACIÓN: no constituye asesoramiento de inversión
+    regulado y no ejecuta órdenes. La capa de decisión es determinista; el LLM local
+    solo redacta explicaciones a partir de decisiones ya tomadas.
+servers:
+  - url: http://127.0.0.1:8000
+    description: Local (loopback only)
+
+paths:
+  /questionnaire:
+    get:
+      summary: Obtener el cuestionario de perfilado
+      operationId: getQuestionnaire
+      responses:
+        "200":
+          description: Definición del cuestionario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Questionnaire"
+
+  /profile:
+    post:
+      summary: Calcular el perfil de riesgo a partir de las respuestas
+      operationId: computeProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionnaireResponse"
+      responses:
+        "200":
+          description: Perfil calculado (determinista)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileResult"
+        "422":
+          description: Cuestionario incompleto o respuestas inválidas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /portfolio:
+    post:
+      summary: Obtener la cartera modelo para un perfil
+      operationId: getPortfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profile]
+              properties:
+                profile:
+                  $ref: "#/components/schemas/RiskProfile"
+      responses:
+        "200":
+          description: Cartera modelo (asignación suma 100%)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portfolio"
+
+  /metrics:
+    post:
+      summary: Calcular métricas de una cartera con datos reales (10 años)
+      operationId: computeMetrics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profile]
+              properties:
+                profile:
+                  $ref: "#/components/schemas/RiskProfile"
+      responses:
+        "200":
+          description: Métricas deterministas + fecha de los datos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Metrics"
+        "503":
+          description: Sin datos de mercado (ni red ni caché) para algún activo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /explanation:
+    post:
+      summary: Generar explicación en lenguaje natural (LLM local, opcional)
+      operationId: generateExplanation
+      description: >
+        El LLM solo redacta a partir de (perfil, cartera, métricas). Nunca decide.
+        Si el modelo no está disponible, responde 200 con status UNAVAILABLE y sin
+        texto, sin bloquear el resto del flujo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExplanationRequest"
+      responses:
+        "200":
+          description: Explicación (o indicación de no disponibilidad)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Explanation"
+
+  /rebalance:
+    post:
+      summary: Analizar deriva y sugerir movimientos de rebalanceo (informativo)
+      operationId: analyzeRebalance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RebalanceRequest"
+      responses:
+        "200":
+          description: Análisis de rebalanceo (sin ejecución de órdenes)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RebalanceAnalysis"
+        "422":
+          description: La composición actual no suma 100% o es inválida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  schemas:
+    RiskProfile:
+      type: string
+      enum: [CONSERVADOR, MODERADO, DINAMICO, AGRESIVO]
+
+    Disclaimer:
+      type: string
+      description: Aviso fijo "herramienta educativa, no asesoramiento financiero"
+      example: "Herramienta educativa y de simulación. No constituye asesoramiento de inversión regulado. No se ejecutan órdenes."
+
+    Questionnaire:
+      type: object
+      required: [questions, disclaimer]
+      properties:
+        disclaimer:
+          $ref: "#/components/schemas/Disclaimer"
+        questions:
+          type: array
+          items:
+            type: object
+            required: [id, dimension, text, options]
+            properties:
+              id: { type: string }
+              dimension:
+                type: string
+                enum: [HORIZONTE, TOLERANCIA_PERDIDAS, OBJETIVO, EXPERIENCIA]
+              text: { type: string }
+              options:
+                type: array
+                items:
+                  type: object
+                  required: [id, label, score]
+                  properties:
+                    id: { type: string }
+                    label: { type: string }
+                    score: { type: integer }
+
+    QuestionnaireResponse:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: object
+          additionalProperties: { type: string }
+          description: Mapa question_id → option_id (todas las requeridas)
+
+    ProfileResult:
+      type: object
+      required: [profile, score, disclaimer]
+      properties:
+        profile: { $ref: "#/components/schemas/RiskProfile" }
+        score: { type: integer }
+        trace_id: { type: string }
+        disclaimer: { $ref: "#/components/schemas/Disclaimer" }
+
+    Portfolio:
+      type: object
+      required: [profile, allocations, disclaimer]
+      properties:
+        profile: { $ref: "#/components/schemas/RiskProfile" }
+        allocations:
+          type: array
+          items:
+            type: object
+            required: [asset_class, etf_isin, weight_pct]
+            properties:
+              asset_class: { type: string }
+              etf_isin: { type: string }
+              etf_name: { type: string }
+              weight_pct: { type: number }
+        disclaimer: { $ref: "#/components/schemas/Disclaimer" }
+
+    Metrics:
+      type: object
+      required: [profile, expected_return_annual, volatility_annual, max_drawdown, correlations, as_of, window_years, disclaimer]
+      properties:
+        profile: { $ref: "#/components/schemas/RiskProfile" }
+        expected_return_annual: { type: number }
+        volatility_annual: { type: number }
+        max_drawdown: { type: number }
+        correlations:
+          type: object
+          description: Matriz de correlaciones por clase de activo
+        window_years: { type: integer, example: 10 }
+        as_of: { type: string, format: date-time }
+        warnings:
+          type: array
+          items: { type: string }
+        disclaimer: { $ref: "#/components/schemas/Disclaimer" }
+
+    ExplanationRequest:
+      type: object
+      required: [profile]
+      properties:
+        profile: { $ref: "#/components/schemas/RiskProfile" }
+        trace_id: { type: string }
+
+    Explanation:
+      type: object
+      required: [status, disclaimer]
+      properties:
+        status:
+          type: string
+          enum: [OK, UNAVAILABLE, TIMEOUT]
+        text_es: { type: string, nullable: true }
+        model: { type: string, nullable: true }
+        trace_id: { type: string }
+        disclaimer: { $ref: "#/components/schemas/Disclaimer" }
+
+    RebalanceRequest:
+      type: object
+      required: [profile, current]
+      properties:
+        profile: { $ref: "#/components/schemas/RiskProfile" }
+        current:
+          type: array
+          description: Pesos actuales en % por clase de activo (deben sumar 100)
+          items:
+            type: object
+            required: [asset_class, weight_pct]
+            properties:
+              asset_class: { type: string }
+              weight_pct: { type: number }
+        threshold_pp:
+          type: number
+          description: Umbral de desviación en puntos porcentuales (default 5)
+          default: 5
+
+    RebalanceAnalysis:
+      type: object
+      required: [needs_rebalance, moves, threshold_pp, disclaimer]
+      properties:
+        needs_rebalance: { type: boolean }
+        threshold_pp: { type: number }
+        moves:
+          type: array
+          items:
+            type: object
+            required: [asset_class, delta_pp]
+            properties:
+              asset_class: { type: string }
+              delta_pp:
+                type: number
+                description: target - current (positivo = aumentar, negativo = reducir)
+        explanation:
+          description: >
+            Redacción en lenguaje natural de los movimientos YA calculados
+            (FR-020a). Presente solo cuando needs_rebalance es true; el LLM solo
+            redacta y puede degradar (status UNAVAILABLE/TIMEOUT) sin bloquear.
+          allOf:
+            - $ref: "#/components/schemas/Explanation"
+          nullable: true
+        disclaimer: { $ref: "#/components/schemas/Disclaimer" }
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }

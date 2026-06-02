@@ -1,0 +1,39 @@
+# Universo de ETFs UCITS (seed). Un único listing/divisa fijado por ETF para no
+# mezclar series (research.md §1). Los símbolos son ilustrativos y deben
+# validarse antes de uso real; la caché se regenera bajo demanda.
+asset_classes:
+  - id: RV_GLOBAL
+    name: Renta variable global desarrollada
+    etf:
+      isin: IE00B4L5Y983
+      name: iShares Core MSCI World UCITS ETF (Acc)
+      yahoo_tickers: ["EUNL.DE", "IWDA.AS"]
+      stooq_symbol: "eunl.de"
+      currency: EUR
+
+  - id: RV_EMERGENTES
+    name: Renta variable mercados emergentes
+    etf:
+      isin: IE00BKM4GZ66
+      name: iShares Core MSCI EM IMI UCITS ETF (Acc)
+      yahoo_tickers: ["IS3N.DE", "EIMI.L"]
+      stooq_symbol: "is3n.de"
+      currency: EUR
+
+  - id: RENTA_FIJA
+    name: Renta fija agregada global (EUR hedged)
+    etf:
+      isin: IE00BDBRDM35
+      name: iShares Core Global Aggregate Bond UCITS ETF EUR Hedged (Acc)
+      yahoo_tickers: ["AGGH.MI", "EUNA.DE"]
+      stooq_symbol: "aggh.mi"
+      currency: EUR
+
+  - id: MAT_PRIMAS
+    name: Materias primas diversificadas
+    etf:
+      isin: IE00BDFL4P12
+      name: Invesco Bloomberg Commodity UCITS ETF (Acc)
+      yahoo_tickers: ["CMOD.L", "LGCU.DE"]
+      stooq_symbol: null
+      currency: EUR

@@ -1,0 +1,41 @@
+# RoboAdvisor educativo — configuración (copia a config.yaml y ajusta)
+# Herramienta educativa, no asesoramiento financiero.
+
+# Lógica de decisión determinista
+profiling:
+  # Fronteras semiabiertas [a, b) del score total → 4 perfiles.
+  # score < t1 = CONSERVADOR, [t1,t2) = MODERADO, [t2,t3) = DINAMICO, >= t3 = AGRESIVO
+  thresholds: [6, 11, 16]
+
+metrics:
+  window_years: 10
+  annualization_factor: 252
+
+rebalancing:
+  # Desviación absoluta en puntos porcentuales por clase de activo
+  threshold_pp: 5.0
+
+# Datos de mercado (solo lectura) y caché local
+market:
+  cache_ttl_hours: 24
+  cache_db_path: "data/cache/roboadvisor.db"
+
+# LLM local (Ollama) — capa de explicación, opcional
+llm:
+  base_url: "http://localhost:11434"
+  model: "llama3.1:8b"
+  timeout_s: 30
+
+# Datos semilla
+data:
+  etf_universe: "data/etf_universe.yaml"
+  model_portfolios: "data/model_portfolios.yaml"
+
+# Persistencia local
+persistence:
+  db_path: "data/cache/roboadvisor.db"
+
+# API local
+api:
+  host: "127.0.0.1"
+  port: 8000

@@ -1,0 +1,26 @@
+# Carteras modelo por perfil de riesgo (seed). Cada asignación suma 100%.
+# A mayor perfil de riesgo, mayor peso en renta variable y menor en renta fija.
+portfolios:
+  CONSERVADOR:
+    RENTA_FIJA: 70
+    RV_GLOBAL: 20
+    RV_EMERGENTES: 5
+    MAT_PRIMAS: 5
+
+  MODERADO:
+    RENTA_FIJA: 45
+    RV_GLOBAL: 40
+    RV_EMERGENTES: 10
+    MAT_PRIMAS: 5
+
+  DINAMICO:
+    RENTA_FIJA: 25
+    RV_GLOBAL: 50
+    RV_EMERGENTES: 18
+    MAT_PRIMAS: 7
+
+  AGRESIVO:
+    RENTA_FIJA: 5
+    RV_GLOBAL: 60
+    RV_EMERGENTES: 27
+    MAT_PRIMAS: 8
