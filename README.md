@@ -8,6 +8,19 @@ forma **determinista**, calcula métricas con datos de mercado reales (solo lect
 y genera una explicación en español con un **LLM local** que solo redacta — nunca
 decide. Detecta deriva de cartera y sugiere movimientos de rebalanceo (informativo).
 
+## 📺 Acompaña al vídeo
+
+Este repositorio es el código completo del vídeo en el que construyo este
+roboadvisor paso a paso aplicando **Spec-Driven Development** con GitHub Spec Kit,
+en el canal **[Joki Ruiz](https://youtube.com/@jokioki)**:
+
+🎥 [**Roboadvisor con IA local construido con Spec-Driven Development**](URL_VIDEO_ACTUAL)
+
+Es el segundo capítulo de la serie sobre SDD — si es la primera vez que ves el
+método, empieza por el [primer vídeo](https://youtu.be/uV5Q7d5M3XM?si=wPDrpttmFZBhwNuB) donde lo explico desde
+cero. En la carpeta [`prompts/`](./prompts) tienes los prompts exactos usados en
+cada paso del flujo.
+
 ## Garantías (constitución del proyecto)
 
 - **Separación de responsabilidades**: la lógica de decisión (`src/profiling`,
@@ -66,3 +79,45 @@ config.yaml       Umbrales, ventana histórica, modelo LLM, TTL de caché
 
 La caché de precios (`data/cache/`) y cualquier `*.db` están en `.gitignore` y
 **no deben commitearse**.
+
+---
+
+## 📚 Sobre el autor
+
+Soy **Joaquín "Joki" Ruiz**, ingeniero informático con más de 20 años de
+experiencia, autor y creador de contenido especializado en **IA local y privada
+para desarrolladores**. Llevo años divulgando en español sobre cómo construir
+sistemas de IA que respetan tu privacidad y que tú controlas de verdad.
+
+### Mis libros sobre Inteligencia Artificial
+
+Tengo tres libros publicados en Amazon que te ayudan a entender la IA desde
+sus cimientos y a programar con ella sin cajas negras. Disponibles en **Kindle
+y tapa blanda**:
+
+- 🆕 **El Motor de la Inteligencia Artificial** — el más reciente, donde
+  desgrano cómo funcionan por dentro los modelos que usas a diario.
+  [Ver en Amazon](https://amzn.eu/d/083CTN3U)
+- 📖 Todos mis libros en mi [página de autor en Amazon](https://www.amazon.es/stores/author/B0DW43DPSF)
+
+Si este proyecto te ha resultado útil, los libros son la mejor forma de
+profundizar en el "cómo" y el "por qué" de todo lo que ocurre debajo de la
+capa de explicación que ves aquí.
+
+### Sígueme
+
+- 🎥 **YouTube:** [@jokioki](https://youtube.com/@jokioki) — IA local, agentes,
+  Spec-Driven Development, OpenCode, MCP, Ollama y más, todo en español.
+- 🌐 **Web:** [jokiruiz.com](https://jokiruiz.com)
+
+### Si te ha gustado el repo
+
+- ⭐ Dale una estrella en GitHub — ayuda muchísimo a que llegue a más gente.
+- 🔔 Suscríbete al [canal de YouTube](https://youtube.com/@jokioki) para los
+  próximos capítulos de la serie SDD.
+- 💬 Abre una *Discussion* en el repo si quieres comentar el diseño, proponer
+  mejoras o que cubra algún tema en un próximo vídeo.
+
+---
+
+**¡Que la IA te acompañe!**

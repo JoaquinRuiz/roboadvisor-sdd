@@ -23,7 +23,7 @@ market:
 # LLM local (Ollama) — capa de explicación, opcional
 llm:
   base_url: "http://localhost:11434"
-  model: "llama3.1:8b"
+  model: "llama3.1:8b-instruct-q4_K_M"
   timeout_s: 30
 
 # Datos semilla
