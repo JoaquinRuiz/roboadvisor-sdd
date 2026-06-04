@@ -1,0 +1,13 @@
+/speckit.constitution Crea los principios que gobernarán un roboadvisor educativo de carteras de ETFs. Principios obligatorios:
+
+1. SEPARACIÓN DE RESPONSABILIDADES: la lógica de asignación y rebalanceo de cartera debe ser 100% determinista, reproducible y testeable. El LLM local únicamente genera explicaciones en lenguaje natural a partir de decisiones ya tomadas; nunca decide ni altera la cartera.
+
+2. NO ES ASESORAMIENTO FINANCIERO: la aplicación es una herramienta educativa y de simulación. Toda recomendación debe mostrar de forma visible que no constituye asesoramiento de inversión regulado. No se ejecutan órdenes reales contra ningún bróker.
+
+3. PRIVACIDAD LOCAL: los datos del perfil del usuario nunca salen de la máquina local. La única conexión externa permitida es la descarga de precios de mercado en modo solo lectura, con caché local para minimizar dependencia de red.
+
+4. CALIDAD Y TESTING: toda regla financiera (perfilado de riesgo, asignación, umbrales de rebalanceo, cálculo de métricas) debe tener tests unitarios con casos límite. La cobertura de la lógica de decisión es obligatoria.
+
+5. EXPLICABILIDAD: cada recomendación debe ser trazable hasta los datos de entrada y las reglas que la generaron. Nada de cajas negras en la capa de decisión.
+
+Incluye también gobernanza: cómo estos principios deben guiar las decisiones técnicas posteriores, qué hacer cuando aparezca una propuesta que entre en conflicto con un principio, y cómo se versiona la propia constitución si necesita evolucionar.

@@ -1,0 +1,53 @@
+/speckit.plan Implementación del roboadvisor con stack 100% local y privado.
+
+LENGUAJE Y RUNTIME:
+- Python 3.11+.
+- Gestión de dependencias con uv.
+
+DATOS DE MERCADO:
+- Librería de descarga de precios históricos en modo SOLO LECTURA (evaluar yfinance como primera opción; documentar limitaciones para ETFs UCITS europeos y fallback si la cobertura es insuficiente).
+- Caché local en SQLite con TTL de 24h. La caché se regenera bajo demanda, nunca se commitea al repo.
+- Los precios descargados se almacenan únicamente en la máquina local del usuario.
+
+LÓGICA CUANTITATIVA (capa determinista):
+- Módulo aislado, sin dependencias del LLM.
+- Cálculo de métricas: retorno esperado, volatilidad anualizada, máximo drawdown, matriz de correlaciones.
+- Detección de deriva de cartera y cálculo de movimientos de rebalanceo.
+- Esta capa es 100% testeable con pytest y debe tener cobertura completa de los casos límite.
+
+CAPA DE EXPLICACIÓN (LLM local):
+- Ollama como runtime, corriendo en localhost.
+- Interfaz aislada detrás de un servicio: recibe (perfil, cartera, métricas) y devuelve texto.
+- El prompt al modelo NUNCA le pide decidir nada: solo redactar a partir de inputs ya calculados.
+- Esta capa puede fallar (modelo no disponible, timeout) y el sistema debe degradar limpiamente mostrando las métricas sin la explicación generada.
+
+BACKEND:
+- FastAPI exponiendo endpoints para: perfilado, generación de cartera, métricas, explicación, rebalanceo.
+- Documentación OpenAPI automática.
+- Sin autenticación en v1 (single-user, local).
+
+PERSISTENCIA:
+- SQLite local para perfiles del usuario, carteras generadas y caché de precios.
+- Ningún dato sale de la máquina.
+
+FRONTEND:
+- Empezar con Streamlit para prototipar rápido y centrarse en la lógica.
+- Dejar la API REST bien diseñada para poder migrar a una SPA si se quiere en una v2.
+
+TESTING:
+- pytest para la capa cuantitativa, con casos límite obligatorios para perfilado, asignación y umbrales de rebalanceo.
+- Tests de integración mínimos para los endpoints de FastAPI.
+- Mock del cliente Ollama para que los tests no dependan de tener el modelo arrancado.
+
+ESTRUCTURA DE PROYECTO PROPUESTA:
+- src/profiling/ — cuestionario y cálculo de perfil
+- src/portfolio/ — carteras modelo y cálculo de métricas
+- src/market/ — descarga y caché de precios
+- src/explanation/ — capa LLM aislada
+- src/api/ — endpoints FastAPI
+- src/ui/ — frontend Streamlit
+- tests/ — espejo de la estructura anterior
+- data/ — universo de ETFs y carteras modelo (seed)
+- config.yaml — parámetros configurables (umbrales, modelo LLM, etc.)
+
+Antes de generar el plan final, investiga la cobertura real de ETFs UCITS europeos en la librería elegida y propón el fallback si es necesario. Documéntalo en research.md.

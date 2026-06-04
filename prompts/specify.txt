@@ -1,0 +1,26 @@
+/speckit.specify Construye un roboadvisor educativo que recomienda carteras de ETFs indexados según el perfil de riesgo del usuario.
+
+FLUJO PRINCIPAL:
+- El usuario completa un cuestionario de perfilado de riesgo que cubre horizonte temporal, tolerancia a pérdidas, objetivo de inversión y experiencia previa.
+- El sistema calcula un perfil de riesgo discreto (por ejemplo: conservador, moderado, dinámico, agresivo).
+- A cada perfil le corresponde una cartera modelo: una asignación porcentual entre clases de activo representadas por ETFs (renta variable global, mercados emergentes, renta fija, materias primas, etc.).
+- El sistema descarga datos de mercado reales en modo SOLO LECTURA (precios históricos) y calcula métricas por cartera: retorno esperado, volatilidad anualizada, máximo drawdown histórico y correlaciones entre activos.
+- Un modelo de lenguaje LOCAL genera una explicación en español, clara y sin jerga, de por qué esa asignación encaja con el perfil del usuario y qué significa cada métrica. El LLM nunca modifica la cartera; solo la traduce a lenguaje natural.
+- El sistema detecta cuándo una cartera se ha desviado de su asignación objetivo más allá de un umbral configurable y sugiere un rebalanceo, explicando los movimientos necesarios. Nunca ejecuta órdenes: solo informa.
+
+HISTORIAS DE USUARIO CLAVE:
+- Como usuario quiero responder un cuestionario y recibir una cartera de ETFs adecuada a mi perfil.
+- Como usuario quiero ver las métricas de riesgo/retorno de mi cartera calculadas con datos reales.
+- Como usuario quiero una explicación en lenguaje natural de por qué se me recomienda esa cartera.
+- Como usuario quiero saber cuándo y cómo rebalancear mi cartera.
+- Como usuario quiero que todos mis datos personales y de perfil queden en mi máquina.
+
+RESTRICCIONES NO NEGOCIABLES:
+- En toda la interfaz debe quedar visible que es una herramienta educativa y no asesoramiento financiero.
+- No hay conexión con brókers ni ejecución de órdenes de ningún tipo.
+- Los datos del perfil del usuario no salen de la máquina local bajo ninguna circunstancia.
+
+FUERA DE ALCANCE en esta primera versión:
+- Multiusuario / autenticación.
+- Backtesting interactivo.
+- Optimización personalizada de cartera más allá de las carteras modelo por perfil.
