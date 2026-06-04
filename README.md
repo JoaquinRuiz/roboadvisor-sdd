@@ -14,7 +14,7 @@ Este repositorio es el código completo del vídeo en el que construyo este
 roboadvisor paso a paso aplicando **Spec-Driven Development** con GitHub Spec Kit,
 en el canal **[Joki Ruiz](https://youtube.com/@jokioki)**:
 
-🎥 [**Roboadvisor con IA local construido con Spec-Driven Development**](URL_VIDEO_ACTUAL)
+🎥 [**Roboadvisor con IA local construido con Spec-Driven Development**](https://youtu.be/oSA84NDvlJg?si=YsuRhgHYLffz7IAe)
 
 Es el segundo capítulo de la serie sobre SDD — si es la primera vez que ves el
 método, empieza por el [primer vídeo](https://youtu.be/uV5Q7d5M3XM?si=wPDrpttmFZBhwNuB) donde lo explico desde
